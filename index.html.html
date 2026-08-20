@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grand Livre">
+<meta name="theme-color" content="#16231D">
+<title>Grand Livre — Budget prévisionnel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-bg:#16231D;
+    --ink-bg-soft:#1D2E24;
+    --paper:#F4EFDD;
+    --paper-soft:#EAE2C6;
+    --paper-line:#D9CFA9;
+    --ink:#22301E;
+    --ink-soft:#6B7360;
+    --green:#2F6F4E;
+    --green-soft:#E4EEE3;
+    --rust:#8B3A3A;
+    --rust-soft:#F3E4E0;
+    --brass:#A8791F;
+    --brass-soft:#F2E6C8;
+    --hairline:#C9BFA0;
+    --radius:2px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    background:var(--ink-bg);
+    background-image:
+      radial-gradient(circle at 15% 8%, rgba(255,255,255,.035), transparent 40%),
+      radial-gradient(circle at 90% 90%, rgba(255,255,255,.02), transparent 45%);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding-bottom:48px;
+  }
+  #app{max-width:480px; margin:0 auto;}
+
+  .masthead{
+    padding:22px 18px 16px;
+    color:var(--paper);
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .brand{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:22px;
+    letter-spacing:.01em;
+  }
+  .brand-sub{
+    display:block;
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#9FB3A5;
+    margin-top:3px;
+  }
+  .month-nav{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--ink-bg-soft);
+    border:1px solid #2C3E31;
+    border-radius:var(--radius);
+    padding:6px 6px;
+  }
+  .month-nav button{
+    width:38px; height:38px;
+    border:none; background:transparent; color:var(--paper);
+    font-size:20px; font-family:'Fraunces',serif;
+    cursor:pointer; border-radius:var(--radius);
+  }
+  .month-nav button:disabled{opacity:.25; cursor:default;}
+  .month-nav button:not(:disabled):active{background:#2C3E31;}
+  .month-label{
+    font-family:'Fraunces',serif; font-style:italic; font-weight:500;
+    font-size:17px; text-align:center; flex:1;
+  }
+
+  .rate-bar{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    margin:0 14px 16px;
+    background:var(--ink-bg-soft);
+    border:1px solid #2C3E31;
+    border-radius:var(--radius);
+    padding:9px 12px;
+    color:#B7C6B9;
+    font-family:'IBM Plex Mono',monospace; font-size:12px;
+  }
+  .rate-bar input{
+    width:64px; text-align:center;
+    border:1px solid #34483A; background:#12201A; color:var(--paper);
+    border-radius:20px; padding:3px 6px;
+    font-family:'IBM Plex Mono',monospace; font-size:12px;
+  }
+  .rate-bar input:focus{outline:none; border-color:var(--brass);}
+
+  .view-toggle{
+    display:flex; gap:6px; margin:0 14px 16px;
+  }
+  .view-toggle button{
+    flex:1; border:1px solid var(--paper-line); background:var(--ink-bg-soft);
+    color:#9FB3A5; padding:8px; border-radius:var(--radius);
+    font-family:'Inter',sans-serif; font-size:12px; font-weight:600;
+    letter-spacing:.04em; text-transform:uppercase; cursor:pointer;
+  }
+  .view-toggle button.active{background:var(--paper); color:var(--ink); border-color:var(--paper);}
+
+  .summary-ribbon{
+    margin:0 14px 16px;
+    background:var(--paper);
+    border:1px solid var(--paper-line);
+    border-radius:var(--radius);
+    display:grid; grid-template-columns:1fr 1fr;
+  }
+  .summary-cell{
+    padding:12px 14px;
+    border-bottom:1px dashed var(--hairline);
+  }
+  .summary-cell:nth-child(odd){border-right:1px dashed var(--hairline);}
+  .summary-cell:nth-last-child(-n+2){border-bottom:none;}
+  .summary-label{
+    font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ink-soft); font-weight:600;
+  }
+  .summary-value{
+    font-family:'IBM Plex Mono',monospace; font-size:16px; font-weight:600;
+    margin-top:3px; font-variant-numeric:tabular-nums;
+  }
+  .summary-value.pos{color:var(--green);}
+  .summary-value.neg{color:var(--rust);}
+  .summary-value.brass{color:var(--brass);}
+  .summary-note{
+    margin:0 14px 16px; text-align:center; font-size:10.5px; color:#5C6E60;
+    letter-spacing:.03em;
+  }
+
+  .ledger-card{
+    margin:0 14px 18px;
+    background:var(--paper);
+    border:1px solid var(--paper-line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .ledger-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:14px 14px 10px;
+    border-bottom:1px solid var(--paper-line);
+  }
+  .acc-name-wrap{flex:1; min-width:0;}
+  .acc-name{
+    font-family:'Fraunces',serif; font-weight:600; font-size:18px;
+    border:none; background:transparent; color:var(--ink);
+    padding:2px 0; width:100%; border-bottom:1px dotted transparent;
+  }
+  .acc-name:focus{outline:none; border-bottom:1px dotted var(--ink-soft);}
+  .acc-currency-badge{
+    display:inline-block; margin-top:2px;
+    font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600;
+    letter-spacing:.08em; color:var(--ink-soft);
+    background:var(--paper-soft); border:1px solid var(--paper-line);
+    border-radius:20px; padding:1px 8px;
+  }
+  .seal{
+    flex-shrink:0;
+    display:flex; align-items:center; gap:5px;
+    background:var(--brass-soft);
+    border:1px solid #E0C688;
+    border-radius:40px;
+    padding:4px 10px 4px 8px;
+  }
+  .seal-icon{font-size:12px;}
+  .seal input{
+    width:52px; border:none; background:transparent;
+    font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600;
+    color:var(--brass); text-align:right;
+  }
+  .seal input:focus{outline:none;}
+  .seal-label{font-size:9px; color:#8A6A2E; text-transform:uppercase; letter-spacing:.06em;}
+
+  .balance-strip{
+    display:grid; grid-template-columns:1fr 1fr;
+    padding:9px 14px; background:var(--paper-soft);
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px;
+    border-bottom:1px solid var(--paper-line);
+    gap:4px;
+  }
+  .balance-strip b{font-weight:600; display:block; font-size:13px; margin-top:1px;}
+  .balance-strip span{color:var(--ink-soft); font-size:9.5px; text-transform:uppercase; letter-spacing:.06em;}
+
+  .ledger-section{padding:12px 14px 6px;}
+  .section-head{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:8px;
+  }
+  .section-title{
+    font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+  }
+  .section-title.recettes{color:var(--green);}
+  .section-title.depenses{color:var(--rust);}
+  .add-btn{
+    border:none; background:none; cursor:pointer;
+    font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600;
+    padding:3px 8px; border-radius:20px;
+  }
+  .add-btn.recettes{color:var(--green); background:var(--green-soft);}
+  .add-btn.depenses{color:var(--rust); background:var(--rust-soft);}
+
+  .col-caps{
+    display:flex; padding:0 0 4px 22px; gap:6px;
+  }
+  .col-caps span{
+    width:58px; text-align:right; font-size:8.5px; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--ink-soft); font-weight:600;
+  }
+  .col-caps span.spacer{flex:1; text-align:left;}
+  .col-caps span.del-spacer{width:20px; flex-shrink:0;}
+
+  .entry-row{
+    display:flex; align-items:center; gap:6px;
+    padding:6px 0; border-bottom:1px dashed var(--hairline);
+  }
+  .entry-row:last-of-type{border-bottom:none;}
+  .entry-tag{
+    width:14px; text-align:center; font-family:'IBM Plex Mono',monospace;
+    font-weight:700; font-size:13px; flex-shrink:0;
+  }
+  .entry-tag.recettes{color:var(--green);}
+  .entry-tag.depenses{color:var(--rust);}
+  .entry-label{
+    flex:1; min-width:0; border:none; background:transparent;
+    font-family:'Inter',sans-serif; font-size:12.5px; color:var(--ink);
+    padding:4px 0;
+  }
+  .entry-label:focus{outline:none;}
+  .entry-amount{
+    width:58px; flex-shrink:0; border:none; background:transparent;
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px; text-align:right;
+    color:var(--ink); padding:4px 0; font-variant-numeric:tabular-nums;
+  }
+  .entry-amount.actual{color:var(--brass);}
+  .entry-amount:focus{outline:none;}
+  .entry-del{
+    flex-shrink:0; border:none; background:none; color:var(--ink-soft);
+    font-size:15px; cursor:pointer; width:20px; height:20px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .subtotal-row{
+    display:flex; justify-content:space-between;
+    padding:8px 0 12px; font-family:'IBM Plex Mono',monospace; font-size:11px;
+    font-weight:600; color:var(--ink-soft);
+  }
+  .subtotal-row .vals{display:flex; gap:14px;}
+  .empty-hint{
+    font-size:12px; color:var(--ink-soft); font-style:italic; padding:4px 0 10px;
+  }
+
+  .stub{
+    margin:22px 14px 0;
+    position:relative;
+    background:var(--ink-bg-soft);
+    border:1px solid #2C3E31;
+    border-radius:var(--radius);
+    padding:16px 16px 14px;
+    color:var(--paper);
+  }
+  .stub::before{
+    content:"";
+    position:absolute; top:-1px; left:16px; right:16px; height:1px;
+    background-image:linear-gradient(to right, var(--ink-bg) 50%, transparent 0);
+    background-size:8px 1px;
+  }
+  .stub-label{
+    font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#9FB3A5;
+    font-weight:600;
+  }
+  .stub-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;
+  }
+  .stub-value{
+    font-family:'Fraunces',serif; font-weight:600; font-style:italic;
+    font-size:24px; margin-top:2px; color:var(--brass-soft);
+  }
+  .stub-sub{font-size:9.5px; color:#9FB3A5; text-transform:uppercase; letter-spacing:.06em;}
+  .stub-detail{
+    display:flex; justify-content:space-between; margin-top:12px;
+    padding-top:10px; border-top:1px dashed #34483A;
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:#B7C6B9;
+  }
+  .warning-note{
+    margin-top:10px; font-size:11.5px; color:#E3B9A8;
+    background:rgba(139,58,58,.18); border:1px solid rgba(139,58,58,.4);
+    padding:7px 10px; border-radius:var(--radius);
+  }
+
+  footer.credit{
+    text-align:center; color:#5C6E60; font-size:10.5px;
+    margin-top:20px; letter-spacing:.04em;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="masthead">
+    <div class="brand">Grand Livre<span class="brand-sub">Budget prévisionnel — 2 comptes</span></div>
+    <div class="month-nav">
+      <button id="prevMonth" aria-label="Mois précédent">‹</button>
+      <div class="month-label" id="monthLabel"></div>
+      <button id="nextMonth" aria-label="Mois suivant">›</button>
+    </div>
+  </div>
+
+  <div class="rate-bar">
+    <span>1 CHF =</span>
+    <input type="number" id="rateInput" step="0.0001">
+    <span>EUR</span>
+  </div>
+
+  <div class="view-toggle" id="viewToggle"></div>
+
+  <div class="summary-ribbon" id="summaryRibbon"></div>
+  <div class="summary-note" id="summaryNote"></div>
+
+  <div id="accountsWrap"></div>
+
+  <div class="stub" id="stub"></div>
+
+  <footer class="credit">Toutes les données restent sur cet appareil</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const STORAGE_KEY = "grandLivreBudget_v2";
+
+  function uid(){
+    return (crypto.randomUUID ? crypto.randomUUID() : 'id-'+Date.now()+'-'+Math.random().toString(16).slice(2));
+  }
+  function todayMonthKey(){
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+  }
+  function addMonths(key, delta){
+    const [y,m] = key.split('-').map(Number);
+    const d = new Date(y, m-1+delta, 1);
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+  }
+  function monthLabelFr(key){
+    const [y,m] = key.split('-').map(Number);
+    const d = new Date(y, m-1, 1);
+    const s = new Intl.DateTimeFormat('fr-FR', {month:'long', year:'numeric'}).format(d);
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function fmt(n, currency){
+    const val = Number(n) || 0;
+    return new Intl.NumberFormat('fr-FR', {style:'currency', currency: currency || 'EUR'}).format(val);
+  }
+  function emptyAccountMonth(){
+    return { recettes: [], depenses: [] };
+  }
+  function cloneEntriesForward(list){
+    return (list || []).map(e => ({ id: uid(), label: e.label, planned: e.planned, actual: 0 }));
+  }
+
+  function defaultState(){
+    const a1 = uid(), a2 = uid();
+    const mk = todayMonthKey();
+    const state = {
+      exchangeRate: 1.07,
+      viewMode: 'planned',
+      accounts: [
+        { id: a1, name: 'Compte courant', currency: 'EUR', security: 0 },
+        { id: a2, name: 'Compte suisse', currency: 'CHF', security: 0 }
+      ],
+      currentMonth: mk,
+      months: {}
+    };
+    state.months[mk] = {};
+    state.months[mk][a1] = emptyAccountMonth();
+    state.months[mk][a2] = emptyAccountMonth();
+    return state;
+  }
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      if(!parsed.accounts || !parsed.months || !parsed.currentMonth) return defaultState();
+      if(typeof parsed.exchangeRate !== 'number') parsed.exchangeRate = 1.07;
+      if(!parsed.viewMode) parsed.viewMode = 'planned';
+      return parsed;
+    }catch(e){
+      return defaultState();
+    }
+  }
+  function save(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  let state = load();
+
+  function ensureMonth(key){
+    if(state.months[key]) return;
+    const keys = Object.keys(state.months).sort();
+    let sourceKey = null;
+    for(const k of keys){
+      if(k < key) sourceKey = k;
+    }
+    if(!sourceKey) sourceKey = keys[0];
+    const source = state.months[sourceKey];
+    const fresh = {};
+    state.accounts.forEach(acc => {
+      const src = (source && source[acc.id]) ? source[acc.id] : emptyAccountMonth();
+      fresh[acc.id] = {
+        recettes: cloneEntriesForward(src.recettes),
+        depenses: cloneEntriesForward(src.depenses)
+      };
+    });
+    state.months[key] = fresh;
+  }
+
+  function currentAccountsData(){
+    ensureMonth(state.currentMonth);
+    state.accounts.forEach(acc => {
+      if(!state.months[state.currentMonth][acc.id]){
+        state.months[state.currentMonth][acc.id] = emptyAccountMonth();
+      }
+    });
+    return state.months[state.currentMonth];
+  }
+
+  function toEUR(amount, currency){
+    if(currency === 'EUR') return amount;
+    return amount * (Number(state.exchangeRate) || 0);
+  }
+
+  function accountTotals(accId){
+    const data = currentAccountsData()[accId];
+    const sum = (list, key) => list.reduce((s,e)=> s + (Number(e[key])||0), 0);
+    const totalRecettesPlanned = sum(data.recettes,'planned');
+    const totalRecettesActual = sum(data.recettes,'actual');
+    const totalDepensesPlanned = sum(data.depenses,'planned');
+    const totalDepensesActual = sum(data.depenses,'actual');
+    const balancePlanned = totalRecettesPlanned - totalDepensesPlanned;
+    const balanceActual = totalRecettesActual - totalDepensesActual;
+    const acc = state.accounts.find(a=>a.id===accId);
+    const security = Number(acc.security) || 0;
+    const savingsPlanned = Math.max(0, balancePlanned - security);
+    const savingsActual = Math.max(0, balanceActual - security);
+    return {
+      totalRecettesPlanned, totalRecettesActual,
+      totalDepensesPlanned, totalDepensesActual,
+      balancePlanned, balanceActual,
+      security, savingsPlanned, savingsActual
+    };
+  }
+
+  const monthLabelEl = document.getElementById('monthLabel');
+  const prevBtn = document.getElementById('prevMonth');
+  const nextBtn = document.getElementById('nextMonth');
+  const rateInput = document.getElementById('rateInput');
+  const viewToggle = document.getElementById('viewToggle');
+  const summaryRibbon = document.getElementById('summaryRibbon');
+  const summaryNote = document.getElementById('summaryNote');
+  const accountsWrap = document.getElementById('accountsWrap');
+  const stub = document.getElementById('stub');
+
+  rateInput.value = state.exchangeRate;
+  rateInput.addEventListener('change', e => {
+    const v = parseFloat(e.target.value);
+    state.exchangeRate = (v > 0) ? v : state.exchangeRate;
+    rateInput.value = state.exchangeRate;
+    save();
+    render();
+  });
+
+  function render(){
+    monthLabelEl.textContent = monthLabelFr(state.currentMonth);
+    const keys = Object.keys(state.months).sort();
+    const earliest = keys[0];
+    prevBtn.disabled = (state.currentMonth === earliest);
+
+    viewToggle.innerHTML = '';
+    [['planned','Prévisionnel'],['actual','Réel']].forEach(([mode,label]) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      if(state.viewMode === mode) b.className = 'active';
+      b.addEventListener('click', () => { state.viewMode = mode; save(); render(); });
+      viewToggle.appendChild(b);
+    });
+
+    const isPlanned = state.viewMode === 'planned';
+
+    let sumRecEUR=0, sumDepEUR=0, sumBalEUR=0, sumSecEUR=0;
+    state.accounts.forEach(acc => {
+      const t = accountTotals(acc.id);
+      const rec = isPlanned ? t.totalRecettesPlanned : t.totalRecettesActual;
+      const dep = isPlanned ? t.totalDepensesPlanned : t.totalDepensesActual;
+      const bal = isPlanned ? t.balancePlanned : t.balanceActual;
+      sumRecEUR += toEUR(rec, acc.currency);
+      sumDepEUR += toEUR(dep, acc.currency);
+      sumBalEUR += toEUR(bal, acc.currency);
+      sumSecEUR += toEUR(t.security, acc.currency);
+    });
+
+    summaryRibbon.innerHTML = `
+      <div class="summary-cell">
+        <div class="summary-label">Recettes ${isPlanned?'prévues':'réelles'}</div>
+        <div class="summary-value pos">${fmt(sumRecEUR,'EUR')}</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Dépenses ${isPlanned?'prévues':'réelles'}</div>
+        <div class="summary-value neg">${fmt(sumDepEUR,'EUR')}</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Solde des 2 comptes</div>
+        <div class="summary-value ${sumBalEUR>=0?'pos':'neg'}">${fmt(sumBalEUR,'EUR')}</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Réserve de sécurité</div>
+        <div class="summary-value brass">${fmt(sumSecEUR,'EUR')}</div>
+      </div>
+    `;
+    summaryNote.textContent = `Totaux convertis en EUR au taux de 1 CHF = ${state.exchangeRate} EUR`;
+
+    accountsWrap.innerHTML = '';
+    state.accounts.forEach(acc => accountsWrap.appendChild(renderAccountCard(acc, isPlanned)));
+
+    const deficitAccounts = state.accounts.filter(acc => {
+      const t = accountTotals(acc.id);
+      const bal = isPlanned ? t.balancePlanned : t.balanceActual;
+      return bal < t.security;
+    });
+
+    stub.innerHTML = `
+      <div class="stub-label">Épargne possible — les deux comptes (EUR)</div>
+      <div class="stub-grid">
+        <div>
+          <div class="stub-sub">Prévisionnel</div>
+          <div class="stub-value">${fmt(sumSavStat('savingsPlanned'),'EUR')}</div>
+        </div>
+        <div>
+          <div class="stub-sub">Réel</div>
+          <div class="stub-value">${fmt(sumSavStat('savingsActual'),'EUR')}</div>
+        </div>
+      </div>
+      <div class="stub-detail">
+        <span>Solde cumulé : ${fmt(sumBalEUR,'EUR')}</span>
+        <span>− Réserve : ${fmt(sumSecEUR,'EUR')}</span>
+      </div>
+      ${deficitAccounts.length ? `<div class="warning-note">⚠ ${deficitAccounts.map(a=>a.name).join(' et ')} : le solde ${isPlanned?'prévu':'réel'} ne couvre pas encore la réserve de sécurité.</div>` : ''}
+    `;
+  }
+
+  function sumSavStat(key){
+    return state.accounts.reduce((s,acc) => {
+      const t = accountTotals(acc.id);
+      return s + toEUR(t[key], acc.currency);
+    }, 0);
+  }
+
+  function renderAccountCard(acc, isPlanned){
+    const t = accountTotals(acc.id);
+    const data = currentAccountsData()[acc.id];
+
+    const card = document.createElement('section');
+    card.className = 'ledger-card';
+
+    const head = document.createElement('div');
+    head.className = 'ledger-head';
+    const nameWrap = document.createElement('div');
+    nameWrap.className = 'acc-name-wrap';
+    const nameInput = document.createElement('input');
+    nameInput.className = 'acc-name';
+    nameInput.value = acc.name;
+    nameInput.addEventListener('input', e => { acc.name = e.target.value; save(); });
+    nameWrap.appendChild(nameInput);
+    const badge = document.createElement('span');
+    badge.className = 'acc-currency-badge';
+    badge.textContent = acc.currency;
+    nameWrap.appendChild(badge);
+    head.appendChild(nameWrap);
+
+    const seal = document.createElement('div');
+    seal.className = 'seal';
+    seal.innerHTML = `<span class="seal-icon">🔒</span>`;
+    const secWrap = document.createElement('div');
+    const secInput = document.createElement('input');
+    secInput.type = 'number';
+    secInput.inputMode = 'decimal';
+    secInput.value = acc.security;
+    secInput.addEventListener('change', e => { acc.security = parseFloat(e.target.value)||0; save(); render(); });
+    secWrap.appendChild(secInput);
+    const secLabel = document.createElement('div');
+    secLabel.className = 'seal-label';
+    secLabel.textContent = 'réserve ' + acc.currency;
+    secWrap.appendChild(secLabel);
+    seal.appendChild(secWrap);
+    head.appendChild(seal);
+    card.appendChild(head);
+
+    const balance = isPlanned ? t.balancePlanned : t.balanceActual;
+    const savings = isPlanned ? t.savingsPlanned : t.savingsActual;
+    const strip = document.createElement('div');
+    strip.className = 'balance-strip';
+    strip.innerHTML = `
+      <div><span>Solde ${isPlanned?'prévu':'réel'}</span><b style="color:${balance>=0?'var(--green)':'var(--rust)'}">${fmt(balance, acc.currency)}</b></div>
+      <div><span>Épargne possible</span><b style="color:var(--brass)">${fmt(savings, acc.currency)}</b></div>
+    `;
+    card.appendChild(strip);
+
+    card.appendChild(renderSection(acc, 'recettes', data.recettes,
+      { planned: t.totalRecettesPlanned, actual: t.totalRecettesActual }));
+    card.appendChild(renderSection(acc, 'depenses', data.depenses,
+      { planned: t.totalDepensesPlanned, actual: t.totalDepensesActual }));
+
+    return card;
+  }
+
+  function renderSection(acc, type, entries, totals){
+    const isRecette = type === 'recettes';
+    const wrap = document.createElement('div');
+    wrap.className = 'ledger-section';
+
+    const head = document.createElement('div');
+    head.className = 'section-head';
+    head.innerHTML = `<span class="section-title ${type}">${isRecette ? 'Recettes' : 'Dépenses'}</span>`;
+    const addBtn = document.createElement('button');
+    addBtn.className = `add-btn ${type}`;
+    addBtn.textContent = '+ Ajouter';
+    addBtn.addEventListener('click', () => {
+      entries.push({ id: uid(), label: '', planned: 0, actual: 0 });
+      save();
+      render();
+      const rows = accountsWrap.querySelectorAll(`.entry-label`);
+      if(rows.length) rows[rows.length-1].focus();
+    });
+    head.appendChild(addBtn);
+    wrap.appendChild(head);
+
+    if(entries.length){
+      const caps = document.createElement('div');
+      caps.className = 'col-caps';
+      caps.innerHTML = `<span class="spacer"></span><span>Prévu</span><span>Réel</span><span class="del-spacer"></span>`;
+      wrap.appendChild(caps);
+    } else {
+      const hint = document.createElement('div');
+      hint.className = 'empty-hint';
+      hint.textContent = isRecette ? 'Aucune recette pour ce mois.' : 'Aucune dépense pour ce mois.';
+      wrap.appendChild(hint);
+    }
+
+    entries.forEach(entry => {
+      const row = document.createElement('div');
+      row.className = 'entry-row';
+
+      const tag = document.createElement('span');
+      tag.className = `entry-tag ${type}`;
+      tag.textContent = isRecette ? '+' : '–';
+      row.appendChild(tag);
+
+      const labelInput = document.createElement('input');
+      labelInput.className = 'entry-label';
+      labelInput.placeholder = isRecette ? 'Salaire, prime…' : 'Loyer, courses…';
+      labelInput.value = entry.label;
+      labelInput.addEventListener('input', e => { entry.label = e.target.value; save(); });
+      row.appendChild(labelInput);
+
+      const plannedInput = document.createElement('input');
+      plannedInput.className = 'entry-amount planned';
+      plannedInput.type = 'number';
+      plannedInput.inputMode = 'decimal';
+      plannedInput.step = '0.01';
+      plannedInput.value = entry.planned;
+      plannedInput.addEventListener('input', e => {
+        entry.planned = parseFloat(e.target.value) || 0;
+        save();
+        refreshTotalsOnly();
+      });
+      row.appendChild(plannedInput);
+
+      const actualInput = document.createElement('input');
+      actualInput.className = 'entry-amount actual';
+      actualInput.type = 'number';
+      actualInput.inputMode = 'decimal';
+      actualInput.step = '0.01';
+      actualInput.value = entry.actual;
+      actualInput.addEventListener('input', e => {
+        entry.actual = parseFloat(e.target.value) || 0;
+        save();
+        refreshTotalsOnly();
+      });
+      row.appendChild(actualInput);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'entry-del';
+      delBtn.textContent = '×';
+      delBtn.setAttribute('aria-label','Supprimer');
+      delBtn.addEventListener('click', () => {
+        const idx = entries.indexOf(entry);
+        if(idx > -1) entries.splice(idx,1);
+        save();
+        render();
+      });
+      row.appendChild(delBtn);
+
+      wrap.appendChild(row);
+    });
+
+    const subtotal = document.createElement('div');
+    subtotal.className = 'subtotal-row';
+    subtotal.innerHTML = `<span>Total ${isRecette?'recettes':'dépenses'}</span>
+      <span class="vals"><span>Prévu ${fmt(totals.planned, acc.currency)}</span><span>Réel ${fmt(totals.actual, acc.currency)}</span></span>`;
+    wrap.appendChild(subtotal);
+
+    return wrap;
+  }
+
+  let refreshTimer = null;
+  function refreshTotalsOnly(){
+    if(refreshTimer) clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(render, 500);
+  }
+
+  prevBtn.addEventListener('click', () => {
+    const target = addMonths(state.currentMonth, -1);
+    if(state.months[target]){
+      state.currentMonth = target;
+      save();
+      render();
+    }
+  });
+  nextBtn.addEventListener('click', () => {
+    const target = addMonths(state.currentMonth, 1);
+    ensureMonth(target);
+    state.currentMonth = target;
+    save();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
